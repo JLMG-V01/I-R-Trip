@@ -75,7 +75,7 @@ function board(){const n=new Date,dT=diff(T0,mid(n));
 
 function viewPath(){const c=S.ch,C=CH[c],n=nextStop(c),off=[0,16,24,16,2,12],d=due().length,all=doneIn(c)===6;
  const last=c===CH.length-1, gift=mid()>=BD;
- return `<section class="hero">${scene(c)}<div class="board" id="board" aria-live="off">${board()}</div><button class="gear" data-a="set" aria-label="Settings">${I.gear}</button>${(s=>`<button class="stb ${s.today?'':'off'}" data-a="streak" aria-label="Streak: ${inRow(s.n)}">${FLAME}<b>${s.n}</b></button>`)(streak())}</section>
+ return `<section class="hero">${scene(c)}<div class="board" id="board" aria-live="off">${board()}</div>${(s=>`<button class="stb ${s.today?'':'off'} ${c===5?'in':''}" data-a="streak" aria-label="Streak: ${inRow(s.n)}">${FLAME}<b>${s.n}</b></button>`)(streak())}</section>
  <nav class="trail" aria-label="Chapters">${CH.map((x,i)=>`<button data-a="ch" data-v="${i}" class="${i===c?'on':''} ${doneIn(i)===6?'full':''}" aria-label="Chapter ${i+1}: ${x.title}" ${i===c?'aria-current="true"':''}><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.500" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="18" cy="18" r="15.500" fill="none" stroke="var(--p)" stroke-width="3" stroke-dasharray="${doneIn(i)/6*97.400} 98" transform="rotate(-90 18 18)" stroke-linecap="butt"/></svg><em>${i+1}</em></button>`).join('')}</nav>
  <div class="pad">
  ${gift?`<button class="card gift" data-a="party">${I.gift}<span><b>There is a present for you, Isa!</b>Tap to open it.</span></button>`:''}
@@ -108,7 +108,7 @@ function viewBook(){return `<div class="pad top"><h1>Phrasebook</h1><p class="su
  <p class="note">The Bengali was written by an AI and is not checked by a native speaker yet. Ask a colleague there: “Is this right?” It is also a good way to make friends.</p></div>`}
 
 function viewTrip(){const segs=[['prep','Prepare'],['tree','My tree'],['diary','Diary'],['help','Help']];
- return `<div class="pad top"><h1>The trip</h1><div class="route"><i style="flex:14">City<small>5–18 March</small></i><i style="flex:8">Village<small>19–26 March</small></i><i style="flex:4">Sea<small>to 29 March</small></i></div><p class="note">These dates are a first plan. Your team has the final word.</p>
+ return `<div class="pad top trip"><h1>The trip</h1><button class="gear" data-a="set" aria-label="Settings">${I.gear}</button><div class="route"><i style="flex:14">City<small>5–18 March</small></i><i style="flex:8">Village<small>19–26 March</small></i><i style="flex:4">Sea<small>to 29 March</small></i></div><p class="note">These dates are a first plan. Your team has the final word.</p>
  <div class="seg">${segs.map(x=>`<button data-a="seg" data-v="${x[0]}" class="${seg===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>${({prep:vPrep,tree:vTree,diary:vDiary,help:vHelp})[seg]()}</div>`}
 const chkRow=(k,t,s,d)=>`<label class="chk"><input type="checkbox" id="c${k}" data-a="chk" data-v="${k}" ${S.chk[k]?'checked':''}><span><b>${t}</b>${s?s+' ':''}<em>${d}</em></span></label>`;
 function vPrep(){return PREP.map((g,i)=>`<h2>${g[0]}</h2><div class="list pl0">${g[1].map((x,j)=>chkRow(i+'.'+j,x[0],x[1],x[2])).join('')}</div>`).join('')+
