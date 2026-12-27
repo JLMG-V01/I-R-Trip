@@ -48,7 +48,7 @@ let ac;function ding(ok){if(!S.sound)return;try{ac=ac||new(window.AudioContext||
 
 /* icons */
 const ic=(d,x='')=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${d}</svg>`;
-const I={play:ic('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'),slow:ic('<path d="M4 16c0-6 3-9 7-9s7 3 7 9z" fill="currentColor"/><path d="M18 13h2.500a1.500 1.500 0 0 1 0 3H3M7 16v3M15 16v3"/>'),
+const I={mute:ic('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>'),play:ic('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'),slow:ic('<path d="M4 16c0-6 3-9 7-9s7 3 7 9z" fill="currentColor"/><path d="M18 13h2.500a1.500 1.500 0 0 1 0 3H3M7 16v3M15 16v3"/>'),
  star:ic('<path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>'),x:ic('<path d="M6 6l12 12M18 6L6 18"/>'),ok:ic('<path d="M5 13l4.500 4.500L19 7"/>','stroke-width="3"'),gear:ic('<circle cx="12" cy="12" r="3.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200"/>'),
  words:ic('<path d="M3 18l4.500-12L12 18M4.500 14h6"/><path d="M20 11v7M20 14.500a3 3 0 1 1-6 0a3 3 0 0 1 6 0z"/>'),say:ic('<path d="M4 5h16v11H11l-5 4v-4H4z"/>'),say2:ic('<path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12.500h5"/>'),eye:ic('<path d="M2.500 12S6 5.500 12 5.500S21.500 12 21.500 12S18 18.500 12 18.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>'),two:ic('<path d="M3 4h12v8H8l-3 3v-3H3zM18 9h3v8h-2v3l-3-3H9v-2"/>'),
  path:ic('<path d="M6 21c0-5 12-4 12-9S6 9 6 3"/><circle cx="6" cy="3" r="1.500" fill="currentColor"/><circle cx="6" cy="21" r="1.500" fill="currentColor"/>'),book:ic('<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1c3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>'),bag:ic('<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V4h6v4M4 13h16"/>'),
@@ -75,7 +75,7 @@ function board(){const n=new Date,dT=diff(T0,mid(n));
 
 function viewPath(){const c=S.ch,C=CH[c],n=nextStop(c),off=[0,16,24,16,2,12],d=due().length,all=doneIn(c)===6;
  const last=c===CH.length-1, gift=mid()>=BD;
- return `<section class="hero">${scene(c)}<div class="board" id="board" aria-live="off">${board()}</div><button class="gear" data-a="set" aria-label="Settings">${I.gear}</button></section>
+ return `<section class="hero">${scene(c)}<div class="board" id="board" aria-live="off">${board()}</div><button class="gear" data-a="set" aria-label="Settings">${I.gear}</button>${(s=>`<button class="stb ${s.today?'':'off'}" data-a="streak" aria-label="Streak: ${inRow(s.n)}">${FLAME}<b>${s.n}</b></button>`)(streak())}</section>
  <nav class="trail" aria-label="Chapters">${CH.map((x,i)=>`<button data-a="ch" data-v="${i}" class="${i===c?'on':''} ${doneIn(i)===6?'full':''}" aria-label="Chapter ${i+1}: ${x.title}" ${i===c?'aria-current="true"':''}><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.500" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="18" cy="18" r="15.500" fill="none" stroke="var(--p)" stroke-width="3" stroke-dasharray="${doneIn(i)/6*97.400} 98" transform="rotate(-90 18 18)" stroke-linecap="butt"/></svg><em>${i+1}</em></button>`).join('')}</nav>
  <div class="pad">
  ${gift?`<button class="card gift" data-a="party">${I.gift}<span><b>There is a present for you, Isa!</b>Tap to open it.</span></button>`:''}
@@ -132,7 +132,7 @@ function render(top){theme(S.ch);if(tab==='path')warm(S.ch);$('#main').innerHTML
 /* overlay */
 const ov=$('#over');let onClose=null;
 function open(h,cls=''){ov.className=cls;ov.innerHTML=h;ov.hidden=false;ov.scrollTop=0;$('#shell').inert=true}
-function close(){ov.hidden=true;ov.innerHTML='';$('#shell').inert=false;hush();clearInterval(breT);L0=null;render()}
+function close(){$('video',ov)?.pause();ov.hidden=true;ov.innerHTML='';$('#shell').inert=false;hush();clearInterval(breT);L0=null;render()}
 
 /* ---------- lessons ---------- */
 let L0=null;
@@ -166,7 +166,7 @@ function lesson(c,s){const C=CH[c],W=C.words.map((w,i)=>[w,`${c}.w${i}`]),PH=C.p
  return q}
 function mixLesson(){const ks=mix(due()).slice(0,12);return ks.map(k=>{const[c,r]=k.split('.'),C=CH[c],it=item(k);return it&&X[r[0]==='w'?one(['wEn','wDe','wEar']):one(['build','gap','listen','rev'])](it,k,C)}).filter(Boolean)}
 
-function start(c,s){L0={c,s,q:s==='mix'?mixLesson():lesson(c,s),i:0,wrong:0,noEar:false};if(s!=='mix'){theme(c);warm(c)}if(s===4)return startTalk(c);step()}
+function start(c,s){L0={c,s,q:s==='mix'?mixLesson():lesson(c,s),i:0,wrong:0,noEar:false};if(s!=='mix'){theme(c);warm(c)}if(s===4)return startTalk(c);if(s===5)getClip(c+1);step()}
 function step(){const l=L0;if(l.i>=l.q.length)return finish();let x=l.q[l.i];l.x=x;l.sel=[];l.locked=false;
  if(x.ear&&l.noEar){x.head=`<p class="qs">${esc(x.de)}</p>`;x.task='How do you say it in English?';x.ear=0;x.say=''}
  let b='';
@@ -186,14 +186,32 @@ function result(ok){const l=L0,x=l.x;if(l.locked)return;l.locked=true;ding(ok);m
  const who=ok?one(['isa','rudi']):'rudi';if(!x.plain&&!x.trap&&x.en&&!x.ear&&!x.say)speak(x.en);
  $('#foot').innerHTML=`<div class="fb ${ok?'good':'bad'}" role="status">${portraitBox(who)}<div><b>${ok?one(CHEERS):one(OOPS)}</b>${x.bn?`<p class="bn">${x.bn}</p>`:''}${x.en&&(!ok||x.plain||x.trap||x.ear||x.note)?`<p>${esc(x.en)}</p>`:''}${x.de?`<p class="de">${esc(x.de)}</p>`:''}${x.note?`<p class="nt">${esc(x.note)}</p>`:''}</div><button class="go" data-a="next">Continue</button></div>`;$('#foot .go').focus({preventScroll:true})}
 function practised(){const k=iso(mid());if(!S.days.includes(k))S.days.push(k)}
+/* Streak: days in a row with a lesson. One missed day in any 7 days is free. */
+function streak(){const t=mid(),ds=[...new Set(S.days)].map(k=>{const[y,m,d]=k.split('-').map(Number);return D(y,m-1,d)}).filter(d=>d<=t).sort((p,q)=>p-q);
+ let n=0,last=null,free=null;const canMiss=m=>!free||diff(m,free)>=7,before=(d,i)=>D(d.getFullYear(),d.getMonth(),d.getDate()-i);
+ for(const d of ds){const g=last?diff(d,last):0;if(g===1)n++;else if(g===2&&canMiss(before(d,1))){n++;free=before(d,1)}else{n=1;free=null}last=d}
+ const g=last?diff(t,last):9,today=g===0;let saved=false;if(g===2&&canMiss(before(t,1)))saved=true;else if(g>1)n=0;return{n,today,saved}}
+const FLAME='<svg class="flm" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c1 5 8 8 8 16a8 8 0 0 1-16 0c0-4 2-6 3.500-8.500C8.500 11 9 12 10 12.500 11 9 10.500 5 12 1z" fill="#ff8a1f"/><path d="M12 13c.6 2.600 4 4 4 7.500a4 4 0 0 1-8 0C8 17.500 11 16 12 13z" fill="#ffd84d"/></svg>';
+const inRow=n=>`${n} day${n===1?'':'s'} in a row`;
+function streakSheet(){const s=streak();sheet(`<div class="stk ${s.today?'':'off'}">${FLAME}<b>${s.n}</b></div><h2 class="mid0">${s.n?inRow(s.n):'Start a new streak today'}</h2>${week()}<p>${s.today?'Today is done. See you tomorrow!':s.saved?'Yesterday was your free day. One lesson today keeps the flame alive.':s.n?'One lesson today keeps the flame alive.':'One lesson is enough to light the flame.'}</p><p class="note">You can miss one day a week. The flame waits for you.</p>`)}
 function week(){const t=mid(),m=(t.getDay()+6)%7;return `<div class="week">${['Mo','Tu','We','Th','Fr','Sa','Su'].map((d,i)=>{const x=D(t.getFullYear(),t.getMonth(),t.getDate()-m+i);return `<span class="${S.days.includes(iso(x))?'on':''} ${i===m?'today':''}">${d}</span>`}).join('')}</div>`}
 function confetti(){return `<div class="conf" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['var(--acc)','var(--p)','#ff5d73','#ffd23c'][i%4]};animation-delay:${(i%9)*.12}s"></i>`).join('')}</div>`}
+/* Clips: clip-1.mp4 to clip-10.mp4 play after the chapter check, clip-11.mp4 at the birthday. No file: the picture stays. */
+const clips={};const getClip=n=>clips[n]??=fetch('clip-'+n+'.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b.type==='video/mp4'?b:new Blob([b],{type:'video/mp4'}))).catch(()=>{clips[n]=null;return ''});
+const clipBox=(n,pic)=>`<div class="clip" data-n="${n}">${pic}</div>`;
+async function playClip(){const box=$('.clip',ov);if(!box)return;const u=await getClip(box.dataset.n);if(!u||!box.isConnected)return;
+ const v=document.createElement('video');v.muted=v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=u;
+ v.addEventListener('playing',()=>{box.style.aspectRatio=v.videoWidth+'/'+v.videoHeight;v.classList.add('on')},{once:true});
+ v.addEventListener('error',()=>{v.remove();$('.spk',box)?.remove()});v.addEventListener('ended',()=>{v.muted=true;spk(v)});
+ box.append(v);box.insertAdjacentHTML('beforeend','<button class="spk" data-a="clipsnd"></button>');spk(v);
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})}
+function spk(v){const b=$('.spk',v.parentNode);if(!b)return;b.innerHTML=v.muted?I.mute:I.play;b.setAttribute('aria-label',v.muted?'Play with sound':'Sound off')}
 function finish(){const{c,s,wrong}=L0,C=CH[c];practised();const first=s!=='mix'&&!S.done[c+'.'+s];if(s!=='mix')S.done[c+'.'+s]=S.done[c+'.'+s]||iso(mid());save();ding(true);
  let b='';if(s==='mix')b=`<div class="pic">${scene(S.ch)}</div><h1>All fresh again!</h1><p>${wrong?'Difficult ones come back soon.':'Not one mistake. Rudi wants an autograph.'}</p>`;
- else if(s===5)b=`<div class="win"><article>${animal(C.animal[1])}<b>${C.animal[0]}</b><p>${C.animal[2]}</p></article><article class="p">${polaroid(c)}<p>${C.photo[0]}</p></article></div><h1>Chapter ${c+1} is yours!</h1><p>A new animal lives in your tree, and Rudi has a new photo.</p>`;
+ else if(s===5)b=`${clipBox(c+1,scene(c))}<div class="win"><article>${animal(C.animal[1])}<b>${C.animal[0]}</b><p>${C.animal[2]}</p></article><article class="p">${polaroid(c)}<p>${C.photo[0]}</p></article></div><h1>Chapter ${c+1} is yours!</h1><p>A new animal lives in your tree, and Rudi has a new photo.</p>`;
  else b=`<div class="pic">${banyan(leaves(),animals())}</div><h1>${first?'A new leaf for your tree':'Done again. Even better!'}</h1><p>${s===1||s===2?'Seven phrases are now in your phrasebook.':s===0?'Ten words. You already know more than yesterday.':s===3?'Now you know what is behind the words.':'A whole conversation in English!'}</p>`;
  const r=typeof s==='number'&&s<5?C.rudi[s]:null;
- open(`${confetti()}<div class="end">${b}${week()}${r?`<div class="rt"><span class="dot s">${I[KIND[r[0]][1]]}</span><small>${KIND[r[0]][0]}</small><b>${r[1]}</b><p>${r[2]}</p><button class="go" data-a="rudi" data-v="${c}.${s}">Do it now</button><button class="txt" data-a="close">Later</button></div>`:`<button class="go" data-a="${s===5&&c<CH.length-1?'nextch':'close'}">${s===5&&c<CH.length-1?'On to chapter '+(c+2):'Back'}</button>`}</div>`,'lesson done');L0=null}
+ open(`${confetti()}<div class="end">${b}${week()}<p class="row0">${FLAME}<b>${inRow(streak().n)}</b></p>${r?`<div class="rt"><span class="dot s">${I[KIND[r[0]][1]]}</span><small>${KIND[r[0]][0]}</small><b>${r[1]}</b><p>${r[2]}</p><button class="go" data-a="rudi" data-v="${c}.${s}">Do it now</button><button class="txt" data-a="close">Later</button></div>`:`<button class="go" data-a="${s===5&&c<CH.length-1?'nextch':'close'}">${s===5&&c<CH.length-1?'On to chapter '+(c+2):'Back'}</button>`}</div>`,'lesson done');L0=null;if(s===5)playClip()}
 
 /* role-play */
 let TK=null;
@@ -218,7 +236,7 @@ function showP(k){const p=getP(k);if(!p)return;open(`<div class="show"><button c
 function painCard(){const f=[['no pain','ব্যথা নেই','Byatha nei','#4fae5a','M-10 6q10 12 20 0'],['a little','অল্প ব্যথা','Olpo byatha','#a5c63a','M-9 8q9 6 18 0'],['medium','মাঝারি ব্যথা','Majhari byatha','#ffc93c','M-9 9h18'],['strong','বেশি ব্যথা','Beshi byatha','#ff9440','M-9 12q9-8 18 0'],['very strong','খুব বেশি ব্যথা','Khub beshi byatha','#e5484d','M-10 14q10-14 20 0']];
  open(`<div class="show painv"><button class="cx" data-a="close" aria-label="Close">${I.x}</button><p class="bnbig s">আপনার কতটা ব্যথা?</p><p class="say">Apnar kotota byatha? How strong is your pain?</p><div class="faces">${f.map((x,i)=>`<button data-a="face"><svg viewBox="-24 -24 48 48">${E(0,0,22,22,x[3])}${E(-7,-5,2.500,3.500,'#2b1a12')}${E(7,-5,2.500,3.500,'#2b1a12')}${L(x[4],'#2b1a12',2.500)}${i>2?L('M-13-10l8-4M13-10l-8-4','#2b1a12',2):''}${i>3?P('M-9 2q-4 7 0 8q4-1 0-8z','#9fdcff'):''}</svg><span><b class="bn">${x[1]}</b>${x[2]}<i>${x[0]}</i></span></button>`).join('')}</div></div>`,'full')}
 let breT;function breathe(){let n=0;open(`<div class="show bre"><button class="cx" data-a="close" aria-label="Close">${I.x}</button><div class="mid"><div class="ball" id="ball"></div><p class="enbig" id="bt">Breathe in</p><p class="qs">You have done harder things than this. You lived in a tent for a month.</p></div></div>`,'full');clearInterval(breT);const go=()=>{const b=$('#ball');if(!b)return clearInterval(breT);const t=n%10;if(t===0){b.style.cssText='transform:scale(1);transition-duration:4s';$('#bt').textContent=n>=60?'Well done. Again?':'Breathe in'}if(t===4){b.style.cssText='transform:scale(.45);transition-duration:6s';$('#bt').textContent='Breathe out'}n++};setTimeout(go,60);breT=setInterval(go,1000)}
-function party(){S.party=true;save();open(`${confetti()}<div class="party">${partySvg()}<div class="pad"><p class="bn">${BDAY.bn} <span>${BDAY.say}</span></p><h1>${BDAY.title}</h1>${BDAY.text.map(t=>`<p>${t}</p>`).join('')}<button class="go" data-a="close">Thank you!</button></div></div>`,'full night')}
+function party(){S.party=true;save();open(`${confetti()}<div class="party">${clipBox(11,partySvg())}<div class="pad"><p class="bn">${BDAY.bn} <span>${BDAY.say}</span></p><h1>${BDAY.title}</h1>${BDAY.text.map(t=>`<p>${t}</p>`).join('')}<button class="go" data-a="close">Thank you!</button></div></div>`,'full night');playClip()}
 function settings(){sheet(`<h2>Settings</h2><label for="voice">Phone voice, for single words and your own phrases</label><select id="voice">${voiceOpts()}</select><button class="mini w" data-a="say" data-t="Hello Isa! No tension. You can do this.">Test the sound</button>
  <label class="chk"><input type="checkbox" id="snd" data-a="snd" ${S.sound?'checked':''}><span><b>Sounds for right and wrong</b></span></label>
  <h3>Save your progress</h3><p class="sub">Your progress lives only on this phone. Copy this code sometimes and send it to yourself. ${saveOK?'':'<b>Right now this browser does not save anything. Copy the code before you close the app.</b>'}</p><button class="mini w" data-a="code">Copy my code</button><textarea id="code" rows="2" placeholder="Paste a code here to get everything back" aria-label="Progress code"></textarea><button class="mini w" data-a="load">Load this code</button><p id="cmsg" role="status"></p>`)}
@@ -237,6 +255,7 @@ const A={
  star:v=>{if(S.star[v])delete S.star[v];else S.star[v]=1;save();showP(v)},
  own:()=>{const e=$('#own-en').value.trim(),d=$('#own-de').value.trim();if(!e)return $('#own-en').focus();S.own.push({id:Date.now(),en:e,de:d});S.draft.en=S.draft.de='';save();render();toast('Saved in “My own phrases”.')},
  del:v=>{S.own=S.own.filter(x=>'o.'+x.id!==v);delete S.star[v];save();close()},
+ streak:streakSheet,clipsnd:(v,b)=>{const x=$('video',b.parentNode);if(!x)return;if(x.muted){x.muted=false;x.currentTime=0;x.play().catch(()=>{x.muted=true;spk(x)})}else x.muted=true;spk(x)},
  pain:painCard,face:(v,b)=>{$$('.faces button').forEach(x=>x.classList.toggle('on',x===b))},breathe,party,set:settings,close,
  nope:()=>{const d=diff(BD,mid());toast(`No peeking! ${d} day${d===1?'':'s'} to go.`)},
  rudi:v=>rudiSheet(v),copy:async v=>{const m=$('#msg');if(!m.value.trim())return m.focus();if(await copy(m.value)){toast('Copied. Now paste it to Rudi!');S.rudi[v]=1;save()}else{m.select();toast('Please copy the text by hand.')}},
