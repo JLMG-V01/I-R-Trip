@@ -1,0 +1,27 @@
+{
+ "name": "Isa goes to Kolkata",
+ "short_name": "Kolkata",
+ "description": "Isa's little English course for Kolkata",
+ "lang": "en",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#eef8ea",
+ "theme_color": "#2c7a3f",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-android.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
