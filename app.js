@@ -115,9 +115,48 @@ function vPrep(){return PREP.map((g,i)=>`<h2>${g[0]}</h2><div class="list pl0">$
  `<h2>Quiet places for you</h2><p class="sub">For the days when the work is done.</p><div class="places">${PLACES.map(p=>`<article><h3>${p[0]}</h3><small>${p[1]}</small><p>${p[2]}</p><em>${p[3]}</em></article>`).join('')}</div>
  <p class="note">Ask on site before you go: ferries, tides and camps change. Currents can be strong, so ask local people before you swim.</p>
  <h2>While you are there</h2><div class="list pl0 dates"><p><b>6 March</b>Your birthday!</p><p><b>8 March</b>International Women’s Day</p><p><b>around 10 March</b>Eid, the end of Ramadan. The moon decides the day. Until then, some colleagues fast during the day.</p><p><b>22 March</b>Dol, the Bengali festival of colours. Holi is on 22 or 23 March.</p><p><b>28 March</b>The clocks change in Austria. From now on Kolkata is only 3.5 hours ahead.</p></div>`}
-function vTree(){const n=leaves(),a=animals();return `<div class="tree">${banyan(n,a)}</div><p class="big">${n} of ${nStops} leaves</p><p class="sub">Every lesson is a leaf. ${n<6?'After six lessons, Isa and Rudi come to visit.':n<nStops?'The roots are growing down. Keep going!':'A whole forest, and it is only one tree.'}</p>
+function vTree(){const n=leaves(),a=animals();return `<div class="tree" id="tree">${banyan(n)}</div>${a.length?'<p class="note tap">Tap an animal to say hello.</p>':''}<p class="big">${n} of ${nStops} leaves</p><p class="sub">Every lesson is a leaf. ${n<6?'After six lessons, Isa and Rudi come to visit.':n<nStops?'The roots are growing down. Keep going!':'A whole forest, and it is only one tree.'}</p>
  <h2>Animal friends</h2><div class="cards">${CH.map((c,i)=>S.done[i+'.5']?`<article>${animal(c.animal[1])}<b>${c.animal[0]}</b><p>${c.animal[2]}</p></article>`:`<article class="off"><span class="q">?</span><b>Chapter ${i+1}</b><p>Finish the chapter check.</p></article>`).join('')}</div>
  <h2>Rudi’s photo album</h2><p class="sub">He is 1.93 m. You are 1.65 m. He is still learning.</p><div class="cards pol">${CH.map((c,i)=>S.done[i+'.5']?`<article>${polaroid(i)}<p>${c.photo[0]}</p></article>`:`<article class="off"><span class="q">?</span><p>Photo ${i+1}</p></article>`).join('')}</div>`}
+/* The living tree: unlocked animals fly, hop and walk. Each entry: height, 1 = the picture looks right, -1 = left. */
+const PETS={myna:[32,1],kite:[50,1],dog:[46,1],squirrel:[30,-1],bat:[40,1],elephant:[66,1],egret:[44,1],weaver:[40,1],kingfisher:[32,-1],tiger:[56,-1]};
+const WALK={egret:[268,13,1.5,3],dog:[277,42,5,0],elephant:[282,11,1,2.5],tiger:[287,20,2,1.5]};
+let LT=null;
+function liveTree(){const svg=$('#tree svg'),got=animals();LT=null;if(!svg||!got.length)return;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=(p,q)=>p+Math.random()*(q-p),lim=(v,p,q)=>Math.max(p,Math.min(q,v));
+ const t=Math.min(1,leaves()/60),w=30+150*t,cx=195,top=190-112*t;
+ const per=[[0,0,1],[-.5,.14,.75],[.5,.14,.75],[-.88,.34,.55],[.88,.34,.55]].map(([p,q,c])=>[lim(cx+p*w,22,368),Math.max(40,top+q*70+12-(26*c+16*t+8))]);
+ const hang=(p,q)=>[cx+p*w,top+q*70+12+18*t],P={};
+ const order=['kite','weaver','bat','squirrel','myna','kingfisher','egret','dog','elephant','tiger'].filter(k=>got.includes(k));
+ svg.insertAdjacentHTML('beforeend',order.map(k=>{const z=PETS[k][0],hg=k==='bat'||k==='weaver',y=hg?0:-z;
+  return `<g class="pet" data-a="pet" data-v="${k}"><g class="pp"><image href="img/animal/${k}.webp" x="${-z}" y="${y}" width="${2*z}" height="${z}" preserveAspectRatio="xMidY${hg?'Min':'Max'} meet"/>${k==='bat'?`<g class="fb0" visibility="hidden"><g class="wl0"><path d="M-2 0Q-12-13-26-7Q-22-3-22 4Q-17 0-13 5Q-9 1-2 5Z" fill="#5b3a2e"/></g><g class="wr0"><path d="M2 0Q12-13 26-7Q22-3 22 4Q17 0 13 5Q9 1 2 5Z" fill="#5b3a2e"/></g><ellipse cy="2" rx="4" ry="7" fill="#7a4a30"/><circle cy="-6" r="4" fill="#b5673a"/><path d="M-4-8l0-5 3 3zM4-8l0-5-3 3z" fill="#5b3a2e"/></g>`:''}</g><circle cy="${hg?z/2:-z/2}" r="${Math.max(20,z*.46)}" fill="transparent"/></g>`}).join('')+'<g id="hey" visibility="hidden"><rect rx="9" height="23" fill="#fff"/><text y="16" text-anchor="middle" font-size="13.500" font-weight="600" fill="#23302a"></text></g>');
+ const hey=$('#hey',svg);let heyK='',heyT=0;
+ order.forEach((k,i)=>{const o=P[k]={k,z:PETS[k][0],f:PETS[k][1],d:1,x:0,y:0,r:0,sy:1,sx:1,el:$(`[data-v="${k}"]`,svg),wait:rnd(.3,2.5),jump:-9,ph:rnd(0,6)};o.in=$('.pp',o.el);
+  if(k==='kite'){o.x=cx+95;o.y=46}else if(k==='bat')[o.x,o.y]=o.home=hang(-.52,.3);else if(k==='weaver')[o.x,o.y]=hang(.62,.3);
+  else if(k==='myna')[o.x,o.y]=per[1];else if(k==='kingfisher')[o.x,o.y]=per[2];else if(k==='squirrel'){o.x=cx+34;o.y=262;o.at=0}
+  else{o.y=WALK[k][0];o.x={egret:52,dog:120,elephant:250,tiger:335}[k]}});
+ const go=(o,x,y,dur,arc,hops)=>{o.m={x0:o.x,y0:o.y,x,y,dur,arc,hops,s:0};if(Math.abs(x-o.x)>2)o.d=x>o.x?1:-1};
+ const think=o=>{const k=o.k;
+  if(WALK[k]){const v=WALK[k],s=o.x<120?1:o.x>270?-1:Math.random()<.5?1:-1,x=lim(o.x+s*rnd(50,170),34,356),n=Math.abs(x-o.x);go(o,x,v[0],n/v[1],k==='dog'?9:k==='tiger'?3:1.5,Math.max(1,Math.round(n/(k==='dog'?24:k==='elephant'?15:16))));o.next=rnd(1.5,k==='tiger'?6:4)}
+  else if(k==='squirrel'){const up=[cx,top+34],R=[[cx+rnd(30,90)*(Math.random()<.5?-1:1),262],[cx,246],up,per[Math.random()*5|0]],S=[0,1,2,3,2,1];o.at=(o.at+1)%6;const p=R[S[o.at]],n=Math.hypot(p[0]-o.x,p[1]-o.y);go(o,p[0],p[1],Math.max(.3,n/75),5,Math.max(1,Math.round(n/13)));o.next=S[o.at]===0||S[o.at]===3?rnd(1.5,3.5):.05}
+  else if(k==='myna'||k==='kingfisher'){const L=[...per,...(k==='myna'?[[rnd(30,360),274]]:[])].filter(p=>Math.hypot(p[0]-o.x,p[1]-o.y)>12&&!Object.values(P).some(q=>q!==o&&(q.k==='myna'||q.k==='kingfisher')&&Math.hypot((q.m?q.m.x:q.x)-p[0],(q.m?q.m.y:q.y)-p[1])<26)),p=one(L);if(p){const n=Math.hypot(p[0]-o.x,p[1]-o.y);go(o,p[0],p[1],.7+n/(k==='myna'?110:170),18+n*.12,0)}o.next=rnd(2,5)}
+  else if(k==='bat'){o.fly=0;o.next=rnd(5,9)}};
+ const step=(o,T,dt)=>{o.r=0;o.sy=1;o.sx=1;const k=o.k;
+  if(k==='kite'){const q=T*.42+o.ph,rx=140,s=Math.sin(q);o.x=cx+rx*Math.cos(q);o.y=62+13*s+3*Math.sin(T*1.7);o.d=s>0?-1:1;o.sx=Math.max(.3,Math.min(1,Math.abs(s)*2.2))*(.84+.16*s);o.sy=(.84+.16*s)*(Math.sin(T*.9)>.6?1-.13*Math.abs(Math.sin(T*9)):1);o.r=-8*s*o.d*Math.sign(s||1);return}
+  if(k==='weaver'){o.r=5*Math.sin(T*1.3+o.ph);return}
+  if(o.fly!=null){o.fly+=dt/6.5;const u=o.fly;if(u>=1){o.fly=null;[o.x,o.y]=o.home;o.wait=o.next}else{const e=u*Math.PI*2,x=o.x;o.x=lim(o.home[0]+(cx-o.home[0]+60)*(1-Math.cos(e))*.75,30,360);o.y=o.home[1]+(Math.max(34,top-30)-o.home[1])*Math.sin(u*Math.PI)+16*Math.sin(e*2);o.r=lim((o.x-x)*8,-16,16)}return}
+  if(o.m){const m=o.m;m.s+=dt/m.dur;const u=Math.min(1,m.s),e=WALK[k]||m.hops>3?u:u*u*(3-2*u);o.x=m.x0+(m.x-m.x0)*e;o.y=m.y0+(m.y-m.y0)*e;
+   if(m.hops){const b=u*m.hops*Math.PI;o.y-=m.arc*Math.abs(Math.sin(b));o.r=(k==='elephant'||k==='egret'?2.2:4)*Math.sin(b*(k==='elephant'?1:2))}else{o.y=Math.max(37,o.y-m.arc*Math.sin(u*Math.PI));o.sy=1-.17*Math.abs(Math.sin(T*22));o.r=-o.d*14*Math.cos(u*Math.PI)}
+   if(u>=1){o.x=m.x;o.y=m.y;o.m=null;o.wait=o.next}return}
+  if(k==='bat')o.r=6*Math.sin(T*1.6);else o.sy=1+.018*Math.sin(T*2.4+o.ph);
+  if((o.wait-=dt)<=0)think(o)};
+ const draw=(o,T)=>{const j=T-o.jump,jy=j>=0&&j<.7?Math.abs(Math.sin(j/.35*Math.PI))*(j<.35?15:7):0,b=o.fly!=null;
+  o.el.setAttribute('transform',`translate(${o.x.toFixed(1)} ${(o.y-jy).toFixed(1)})`);o.in.setAttribute('transform',`rotate(${o.r.toFixed(1)}) scale(${(b?1:o.d*o.f*o.sx).toFixed(3)} ${o.sy.toFixed(3)})`);
+  if(o.k==='bat'){if(b!==o.was){o.was=b;$('image',o.el).setAttribute('visibility',b?'hidden':'visible');$('.fb0',o.el).setAttribute('visibility',b?'visible':'hidden')}if(b){const s=(.74+.26*Math.sin(T*15)).toFixed(3);$('.wl0',o.el).setAttribute('transform',`scale(${s} 1)`);$('.wr0',o.el).setAttribute('transform',`scale(${s} 1)`)}}};
+ const say=T=>{if(!heyK)return;if(T>heyT){heyK='';hey.setAttribute('visibility','hidden');return}const o=P[heyK],wd=+hey.dataset.w,hg=o.k==='bat'||o.k==='weaver',y=hg&&o.fly==null?o.y-26:o.y-(o.fly!=null?20:o.z)-29;hey.setAttribute('transform',`translate(${lim(o.x,wd/2+5,385-wd/2).toFixed(1)} ${Math.max(4,y).toFixed(1)})`)};
+ let T=0,last=0;const me=LT={P,pet(k){const o=P[k];if(!o)return;if(!still)o.jump=T;const n=CH.find(c=>c.animal[1]===k).animal[0],x=$('text',hey);x.textContent=n;const wd=x.getComputedTextLength()+20;hey.dataset.w=wd;const b=$('rect',hey);b.setAttribute('width',wd);b.setAttribute('x',-wd/2);hey.setAttribute('visibility','visible');heyK=k;heyT=T+2.2;say(T);if(still)setTimeout(()=>{hey.setAttribute('visibility','hidden')},2200)}};
+ order.forEach(k=>draw(P[k],0));if(still)return;
+ const loop=ms=>{if(LT!==me||!svg.isConnected)return;const dt=Math.min(.05,last?(ms-last)/1e3:0);last=ms;if(ov.hidden){T+=dt;for(const k of order){step(P[k],T,dt);draw(P[k],T)}say(T)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function vDiary(){const t=mid(),d=diff(t,T0),N=MISSIONS.length;let h='';if(d<0)h=`<div class="empty">${portraitBox('isa')}<p>The diary opens on 5 March. Every day has one small mission. Here is the first one: <b>${MISSIONS[0]}</b></p></div>`;
  const upto=Math.min(d,N-1);for(let i=upto;i>=0;i--){const x=D(2027,2,5+i),k=iso(x);h+=`<article class="day"><h3>Day ${i+1} <small>${nice(x)}</small></h3><label class="chk"><input type="checkbox" id="m${i}" data-a="miss" data-v="${i}" ${S.miss[i]?'checked':''}><span><b>${MISSIONS[i]}</b></span></label><textarea id="d-${k}" data-d="${k}" rows="2" placeholder="Three English sentences about today" aria-label="Diary for ${nice(x)}">${esc(S.diary[k]||'')}</textarea></article>`}
  return h+`<p class="note">Your diary stays on this phone. Please don’t write names of patients.</p>`}
@@ -127,7 +166,7 @@ function vHelp(){const my=[['hotel','My hotel or guest house: name and address']
  <h2>Three things to remember</h2><div class="places"><article><h3>Bite or scratch from an animal</h3><p>Wash it at once with soap and running water for 15 minutes. See a doctor the same day, also if you had the rabies vaccine.</p><em>Sofort 15 Minuten mit Seife waschen, noch am selben Tag zum Arzt. Auch mit Impfung.</em></article><article><h3>Snake bite</h3><p>Stay still. Take off rings. Go to hospital at once. Don’t cut, don’t suck, don’t tie it off.</p><em>Ruhig bleiben, Ringe ab, sofort ins Krankenhaus. Nicht schneiden, saugen oder abbinden.</em></article><article><h3>Fever or bad diarrhoea</h3><p>Drink ORS. Fever, blood, or no better after two days: see a doctor. Fever after the trip counts too: tell your doctor that you were in India.</p><em>Elektrolyte trinken. Bei Fieber, Blut oder nach zwei Tagen ohne Besserung zum Arzt. Auch nach der Reise!</em></article></div>
  <button class="card calm" data-a="breathe">${I.wind}<span><b>Too much right now?</b>Breathe with me for one minute.</span></button>`}
 
-function render(top){theme(S.ch);if(tab==='path')warm(S.ch);$('#main').innerHTML=({path:viewPath,book:viewBook,trip:viewTrip})[tab]();$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));if(top)$('#main').scrollTop=0}
+function render(top){theme(S.ch);if(tab==='path')warm(S.ch);$('#main').innerHTML=({path:viewPath,book:viewBook,trip:viewTrip})[tab]();$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));if(tab==='trip'&&seg==='tree')liveTree();if(top)$('#main').scrollTop=0}
 
 /* overlay */
 const ov=$('#over');let onClose=null;
@@ -256,6 +295,7 @@ const A={
  own:()=>{const e=$('#own-en').value.trim(),d=$('#own-de').value.trim();if(!e)return $('#own-en').focus();S.own.push({id:Date.now(),en:e,de:d});S.draft.en=S.draft.de='';save();render();toast('Saved in “My own phrases”.')},
  del:v=>{S.own=S.own.filter(x=>'o.'+x.id!==v);delete S.star[v];save();close()},
  streak:streakSheet,clipsnd:(v,b)=>{const x=$('video',b.parentNode);if(!x)return;if(x.muted){x.muted=false;x.currentTime=0;x.play().catch(()=>{x.muted=true;spk(x)})}else x.muted=true;spk(x)},
+ pet:v=>{if(LT)LT.pet(v)},
  pain:painCard,face:(v,b)=>{$$('.faces button').forEach(x=>x.classList.toggle('on',x===b))},breathe,party,set:settings,close,
  nope:()=>{const d=diff(BD,mid());toast(`No peeking! ${d} day${d===1?'':'s'} to go.`)},
  rudi:v=>rudiSheet(v),copy:async v=>{const m=$('#msg');if(!m.value.trim())return m.focus();if(await copy(m.value)){toast('Copied. Now paste it to Rudi!');S.rudi[v]=1;save()}else{m.select();toast('Please copy the text by hand.')}},
