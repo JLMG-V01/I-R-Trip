@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Isa Pro: the body in 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700&family=Hind+Siliguri:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--p:#0a7567;--soft:#e9f8f2;--line:#c0e6d9;--acc:#ffb52e;--ink:#23302a;--dim:#55625b}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--soft);color:var(--ink);font:400 18px/1.35 "Hind Siliguri",system-ui,sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}p{margin:0}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#card{margin:calc(10px + env(safe-area-inset-top,0px)) 12px 0 64px;min-height:112px;background:#fff;border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+#card small{display:block;color:var(--dim);font-size:16px}#card b{font:700 24px/1.12 "Baloo Da 2",sans-serif;display:block}#card p{font-size:18px}
+#card nav{display:flex;gap:8px}#card nav button{min-height:42px;flex:1;border-radius:12px;background:var(--line);font-weight:600;padding:4px 10px}#card nav .go{background:var(--p);color:#fff}
+#card.ok,#card.win{background:#d3f1d6}#card.no{background:#ffe0d6}
+#x{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;background:#fff;color:var(--p);display:grid;place-items:center;z-index:3}
+#box{position:relative;flex:1;min-height:0}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+.side{position:absolute;right:12px;bottom:10px;display:grid;gap:8px;justify-items:end}.side button{min-height:44px;min-width:64px;border-radius:22px;background:#fffffff0;padding:0 15px;color:var(--p);font-weight:600;font-size:16px}.side .on{background:var(--p);color:#fff}
+#lay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}#lay button{background:#fff;border-radius:14px;min-height:62px;padding:6px 4px;font-size:15px;line-height:1.15;font-weight:600;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px}#lay i{font-style:normal;font-weight:400;font-size:14px;color:var(--dim)}#lay .on{background:var(--p);color:#fff}#lay .on i{color:#ffffffd9}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;pointer-events:none}#pc{font:700 40px "Baloo Da 2",sans-serif;color:var(--p)}
+#info{position:absolute;left:12px;right:12px;bottom:10px;background:#fff;border-radius:18px;padding:16px;font-size:16px;z-index:4;box-shadow:0 6px 30px #0003}#info a{color:var(--p)}#info button{margin-top:12px;min-height:44px;width:100%;border-radius:12px;background:var(--p);color:#fff;font-weight:600}#ib{position:absolute;left:12px;bottom:10px;width:44px;height:44px;border-radius:50%;background:#fffffff0;color:var(--p);font:700 20px "Baloo Da 2",sans-serif}
+@media(max-height:520px){#card{min-height:0}#lay button{min-height:44px}}
+</style></head><body>
+<a id="x" href="./" aria-label="Back to the app"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<div id="card" role="status"><div><small>One moment</small><b>Pro round</b></div></div>
+<div id="box"><canvas id="cv" aria-label="Body in 3D. Turn it with one finger, zoom with two."></canvas>
+<div id="load"><span id="pc">0 %</span>The body is on its way.</div>
+<button id="ib" data-a="info" aria-label="About this model">i</button>
+<div class="side"><button id="back" data-a="back" hidden>Put back</button><button data-a="turn">Turn</button><button data-a="home">Whole body</button><button id="look" data-a="look">Explore</button></div>
+<div id="info" hidden><p><b>How it works:</b> turn with one finger, zoom and move with two. What you find turns gold and stays yours.</p><p style="margin-top:10px">3D model: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan. Z-Anatomy, the open source atlas of anatomy, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Changed: selected, simplified, hip bone divided, groin smoothed. body.glb is shared under CC BY-SA 4.0.</p><button data-a="info">Close</button></div></div>
+<div id="lay"></div>
+<script src="pro.js"></script></body></html>
