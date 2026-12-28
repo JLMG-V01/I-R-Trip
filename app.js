@@ -73,6 +73,8 @@ function board(){const n=new Date,dT=diff(T0,mid(n));
  if(diff(mid(n),TE)>0)return `<b>✓</b><span>You did it!<br><i>Ashi, Kolkata</i></span>`;
  return `<span>Day</span><b>${1-dT}</b><span>of your trip<br><i>${mid(n)>=D(2027,2,27)?'by the sea':mid(n)>=TV?'in the village':'in Kolkata'}</i></span>`}
 
+/* The 3D pro round lives in pro.html and keeps its own list of found parts. */
+const PRO='isa-pro-v1',proN=()=>{try{return Object.keys(JSON.parse(localStorage.getItem(PRO)||'{}').found||{}).length}catch(e){return 0}};
 function viewPath(){const c=S.ch,C=CH[c],n=nextStop(c),off=[0,16,24,16,2,12],d=due().length,all=doneIn(c)===6;
  const last=c===CH.length-1, gift=mid()>=BD;
  return `<section class="hero">${scene(c)}<div class="board" id="board" aria-live="off">${board()}</div>${(s=>`<button class="stb ${s.today?'':'off'} ${c===5?'in':''}" data-a="streak" aria-label="Streak: ${inRow(s.n)}">${FLAME}<b>${s.n}</b></button>`)(streak())}</section>
@@ -82,6 +84,7 @@ function viewPath(){const c=S.ch,C=CH[c],n=nextStop(c),off=[0,16,24,16,2,12],d=d
  <h1>${C.title}</h1><p class="sub">${C.sub}. ${all?'Finished. Well done!':diff(T0,mid())>0?`Good pace: done by ${nice(dueBy(c))}.`:''}</p>
  <button class="go" data-a="${all?(last?'tree':'ch'):'stop'}" data-v="${all?c+1:n}">${all?(last?'Visit your tree':'Next chapter'):n===0?'Start':'Continue'}<small>${all?(last?'Everything is green':CH[c+1].title):STOPS[n][0]}</small></button>
  ${!S.chk['0.0']?`<div class="card fly">${I.plane}<span><b>Flights to Kolkata</b>Not booked yet? Do it with Rudi soon.</span><button class="mini" data-a="chk" data-v="0.0">Booked!</button></div>`:''}
+ ${c===4?`<a class="card pro" href="pro.html">${I.eye}<span><b>Pro round: the body in 3D</b>${(n=>n?n+' of 222 parts found. Keep looking!':'Skin, muscles, nerves, bones. In Latin!')(proN())}</span>${I.next}</a>`:''}
  ${d>=5?`<button class="card mixc" data-a="mix">${I.star}<span><b>Daily mix</b>${d} words and phrases want to see you again.</span>${I.next}</button>`:''}
  <ol class="stops">${STOPS.map((s,i)=>{const ok=S.done[c+'.'+i];return `<li style="margin-left:${off[i]}%"><button data-a="stop" data-v="${i}" class="${ok?'ok':i===n?'now':''}"><span class="dot">${ok?I.ok:I[s[2]]}</span><span><b>${i===4?'Role-play: '+C.talk.who:s[0]}</b>${i===4?C.talk.intro.split('.')[0]+'.':s[1]}</span></button></li>`}).join('')}</ol>
  <h2>Rudi tasks</h2><p class="sub">One after every lesson. Always in English.</p>
@@ -288,7 +291,7 @@ function hello(){open(`<div class="end hi"><div class="pic">${scene(0,14)}</div>
 
 let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3200)}
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
-const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify({...S,pro:localStorage.getItem(PRO)||undefined}))));
 
 const A={
  tab:v=>{tab=v;render(1)},ch:v=>{S.ch=+v;save();render(1)},stop:v=>start(S.ch,+v),mix:()=>start(S.ch,'mix'),tree:()=>{tab='trip';seg='tree';render(1)},
@@ -307,7 +310,7 @@ const A={
  rdone:v=>{S.rudi[v]=1;save();close();toast('Rudi is proud of you.')},
  snd:(v,b)=>{S.sound=b.checked;save()},
  code:async()=>{const t=enc();if(await copy(t))$('#cmsg').textContent='Copied. Send it to yourself.';else{$('#code').value=t;$('#code').select();$('#cmsg').textContent='Please copy the text by hand.'}},
- load:()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))));if(!o||typeof o.done!=='object'||!Array.isArray(o.own)||!Array.isArray(o.days))throw 0;S={...FRESH,...o,ch:Math.min(CH.length-1,Math.max(0,o.ch|0))};save();close();toast('Welcome back! Everything is here.')}catch(e){$('#cmsg').textContent='This code does not work. Did you copy all of it?'}},
+ load:()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))));if(!o||typeof o.done!=='object'||!Array.isArray(o.own)||!Array.isArray(o.days))throw 0;if(typeof o.pro==='string'){try{const q=JSON.parse(o.pro);if(q&&typeof q.found==='object')localStorage.setItem(PRO,o.pro)}catch(e){}}delete o.pro;S={...FRESH,...o,ch:Math.min(CH.length-1,Math.max(0,o.ch|0))};save();close();toast('Welcome back! Everything is here.')}catch(e){$('#cmsg').textContent='This code does not work. Did you copy all of it?'}},
  hi:()=>{S.hello=true;save();close()},
  quit:()=>{TK=null;close()},next:()=>{L0.i++;step()},noear:()=>{L0.noEar=true;step()},
  o:(v,b)=>{if(L0.locked)return;const x=L0.x,bs=$$('.opts button');bs.forEach(z=>z.disabled=true);bs[x.good].classList.add('good');if(+v!==x.good)b.classList.add('bad');result(+v===x.good)},
