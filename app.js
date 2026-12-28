@@ -117,7 +117,12 @@ function vPrep(){return PREP.map((g,i)=>`<h2>${g[0]}</h2><div class="list pl0">$
  <h2>While you are there</h2><div class="list pl0 dates"><p><b>6 March</b>Your birthday!</p><p><b>8 March</b>International Women’s Day</p><p><b>around 10 March</b>Eid, the end of Ramadan. The moon decides the day. Until then, some colleagues fast during the day.</p><p><b>22 March</b>Dol, the Bengali festival of colours. Holi is on 22 or 23 March.</p><p><b>28 March</b>The clocks change in Austria. From now on Kolkata is only 3.5 hours ahead.</p></div>`}
 function vTree(){const n=leaves(),a=animals();return `<div class="tree" id="tree">${banyan(n)}</div>${a.length?'<p class="note tap">Tap an animal to say hello.</p>':''}<p class="big">${n} of ${nStops} leaves</p><p class="sub">Every lesson is a leaf. ${n<6?'After six lessons, Isa and Rudi come to visit.':n<nStops?'The roots are growing down. Keep going!':'A whole forest, and it is only one tree.'}</p>
  <h2>Animal friends</h2><div class="cards">${CH.map((c,i)=>S.done[i+'.5']?`<article>${animal(c.animal[1])}<b>${c.animal[0]}</b><p>${c.animal[2]}</p></article>`:`<article class="off"><span class="q">?</span><b>Chapter ${i+1}</b><p>Finish the chapter check.</p></article>`).join('')}</div>
- <h2>Rudi’s photo album</h2><p class="sub">He is 1.93 m. You are 1.65 m. He is still learning.</p><div class="cards pol">${CH.map((c,i)=>S.done[i+'.5']?`<article>${polaroid(i)}<p>${c.photo[0]}</p></article>`:`<article class="off"><span class="q">?</span><p>Photo ${i+1}</p></article>`).join('')}</div>`}
+ <h2>Rudi’s photo album</h2><p class="sub">He is 1.97 m. You are 1.65 m. He is still learning.${CH.some((c,i)=>S.done[i+'.5'])?' Tap a photo to see it big.':''}</p><div class="cards pol">${CH.map((c,i)=>S.done[i+'.5']?`<article>${photoBtn(i)}<p>${c.photo[0]}</p></article>`:`<article class="off"><span class="q">?</span><p>Photo ${i+1}</p></article>`).join('')}</div>`}
+/* Rudi's photos, big. This lies above everything, so the winning screen underneath stays as it is. */
+const photoBtn=i=>`<button class="pho" data-a="photo" data-v="${i}" aria-label="See the photo big">${polaroid(i)}</button>`;
+let phoB=null;
+function photo(i,b){unphoto();phoB=b;document.body.insertAdjacentHTML('beforeend',`<div id="big" data-a="unphoto" role="dialog" aria-modal="true" aria-label="Photo"><button class="cx" data-a="unphoto" aria-label="Close">${I.x}</button><figure data-a="keep">${polaroid(+i)}<figcaption>${CH[i].photo[0]}</figcaption></figure></div>`);$('#big .cx').focus({preventScroll:true})}
+function unphoto(){const e=$('#big');if(!e)return;e.remove();if(phoB?.isConnected)phoB.focus({preventScroll:true});phoB=null}
 /* The living tree: unlocked animals fly, hop and walk. Each entry: height, 1 = the picture looks right, -1 = left. */
 const PETS={myna:[32,1],kite:[50,1],dog:[46,1],squirrel:[30,-1],bat:[40,1],elephant:[66,1],egret:[44,1],weaver:[40,1],kingfisher:[32,-1],tiger:[56,-1]};
 const WALK={egret:[268,13,1.5,3],dog:[277,42,5,0],elephant:[282,11,1,2.5],tiger:[287,20,2,1.5]};
@@ -247,7 +252,7 @@ async function playClip(){const box=$('.clip',ov);if(!box)return;const u=await g
 function spk(v){const b=$('.spk',v.parentNode);if(!b)return;b.innerHTML=v.muted?I.mute:I.play;b.setAttribute('aria-label',v.muted?'Play with sound':'Sound off')}
 function finish(){const{c,s,wrong}=L0,C=CH[c];practised();const first=s!=='mix'&&!S.done[c+'.'+s];if(s!=='mix')S.done[c+'.'+s]=S.done[c+'.'+s]||iso(mid());save();ding(true);
  let b='';if(s==='mix')b=`<div class="pic">${scene(S.ch)}</div><h1>All fresh again!</h1><p>${wrong?'Difficult ones come back soon.':'Not one mistake. Rudi wants an autograph.'}</p>`;
- else if(s===5)b=`${clipBox(c+1,scene(c))}<div class="win"><article>${animal(C.animal[1])}<b>${C.animal[0]}</b><p>${C.animal[2]}</p></article><article class="p">${polaroid(c)}<p>${C.photo[0]}</p></article></div><h1>Chapter ${c+1} is yours!</h1><p>A new animal lives in your tree, and Rudi has a new photo.</p>`;
+ else if(s===5)b=`${clipBox(c+1,scene(c))}<div class="win"><article>${animal(C.animal[1])}<b>${C.animal[0]}</b><p>${C.animal[2]}</p></article><article class="p">${photoBtn(c)}<p>${C.photo[0]}</p></article></div><h1>Chapter ${c+1} is yours!</h1><p>A new animal lives in your tree, and Rudi has a new photo.</p>`;
  else b=`<div class="pic">${banyan(leaves(),animals())}</div><h1>${first?'A new leaf for your tree':'Done again. Even better!'}</h1><p>${s===1||s===2?'Seven phrases are now in your phrasebook.':s===0?'Ten words. You already know more than yesterday.':s===3?'Now you know what is behind the words.':'A whole conversation in English!'}</p>`;
  const r=typeof s==='number'&&s<5?C.rudi[s]:null;
  open(`${confetti()}<div class="end">${b}${week()}<p class="row0">${FLAME}<b>${inRow(streak().n)}</b></p>${r?`<div class="rt"><span class="dot s">${I[KIND[r[0]][1]]}</span><small>${KIND[r[0]][0]}</small><b>${r[1]}</b><p>${r[2]}</p><button class="go" data-a="rudi" data-v="${c}.${s}">Do it now</button><button class="txt" data-a="close">Later</button></div>`:`<button class="go" data-a="${s===5&&c<CH.length-1?'nextch':'close'}">${s===5&&c<CH.length-1?'On to chapter '+(c+2):'Back'}</button>`}</div>`,'lesson done');L0=null;if(s===5)playClip()}
@@ -295,7 +300,7 @@ const A={
  own:()=>{const e=$('#own-en').value.trim(),d=$('#own-de').value.trim();if(!e)return $('#own-en').focus();S.own.push({id:Date.now(),en:e,de:d});S.draft.en=S.draft.de='';save();render();toast('Saved in “My own phrases”.')},
  del:v=>{S.own=S.own.filter(x=>'o.'+x.id!==v);delete S.star[v];save();close()},
  streak:streakSheet,clipsnd:(v,b)=>{const x=$('video',b.parentNode);if(!x)return;if(x.muted){x.muted=false;x.currentTime=0;x.play().catch(()=>{x.muted=true;spk(x)})}else x.muted=true;spk(x)},
- pet:v=>{if(LT)LT.pet(v)},
+ photo,unphoto,pet:v=>{if(LT)LT.pet(v)},
  pain:painCard,face:(v,b)=>{$$('.faces button').forEach(x=>x.classList.toggle('on',x===b))},breathe,party,set:settings,close,
  nope:()=>{const d=diff(BD,mid());toast(`No peeking! ${d} day${d===1?'':'s'} to go.`)},
  rudi:v=>rudiSheet(v),copy:async v=>{const m=$('#msg');if(!m.value.trim())return m.focus();if(await copy(m.value)){toast('Copied. Now paste it to Rudi!');S.rudi[v]=1;save()}else{m.select();toast('Please copy the text by hand.')}},
@@ -319,7 +324,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='find'){find=t.value;$('#plist').innerHTML=phraseList()}else if(t.dataset.d){S.diary[t.dataset.d]=t.value;save()}else if(t.dataset.my){S.my[t.dataset.my]=t.value;save()}else if(t.id==='msg'){S.draft['r'+t.dataset.r]=t.value;save();useMarks()}else if(t.id==='own-en'||t.id==='own-de'){S.draft[t.id.slice(4)]=t.value;save()}});
 document.addEventListener('change',e=>{if(e.target.id==='voice'){S.voice=e.target.value;save()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&!L0&&!TK&&S.hello)close()});
+document.addEventListener('keydown',e=>{if($('#big')){if(e.key==='Escape')unphoto();if(e.key==='Tab')e.preventDefault();return}if(e.key==='Escape'&&!ov.hidden&&!L0&&!TK&&S.hello)close()});
 setInterval(()=>{const b=$('#board');if(b&&ov.hidden)b.innerHTML=board()},1000);
 let today=iso(mid());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(mid())!==today){today=iso(mid());if(ov.hidden)render()}});
 $('#tabs').innerHTML=[['path','Path','path'],['book','Phrasebook','book'],['trip','Trip','bag']].map(x=>`<button data-a="tab" data-v="${x[0]}">${I[x[2]]}${x[1]}</button>`).join('');

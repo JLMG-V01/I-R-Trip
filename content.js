@@ -73,7 +73,7 @@ const CH = [
   ['The air conditioning does not work.','Die Klimaanlage funktioniert nicht.',['work','works','worked'],null,null,'People say “AC”. “The AC is not working.”'],
   ['Could I have a room on a quiet side?','Könnte ich ein Zimmer auf einer ruhigen Seite haben?',['quiet','quite','quick']],
   ['Where is the toilet, please?','Wo ist bitte die Toilette?',['Where','Which','When'],'টয়লেট কোথায়?','Toilet kothay?','“Washroom” is very common in India.'],
-  ['Mind your head, Rudi!','Pass auf deinen Kopf auf, Rudi!',['head','hat','hand'],null,null,'1.93 m meets a small taxi. You will need this one.'],
+  ['Mind your head, Rudi!','Pass auf deinen Kopf auf, Rudi!',['head','hat','hand'],null,null,'1.97 m meets a small taxi. You will need this one.'],
  ],
  ff:[['Handy','mobile phone','handy','praktisch'],['Rechnung (Taxi)','receipt','recipe','Kochrezept'],['Gepäck','luggage','package','Paket']],
  facts:[
